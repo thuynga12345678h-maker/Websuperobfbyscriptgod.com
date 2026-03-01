@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCRIPT GOD - ULTIMATE DECODER</title>
+    <style>
+        :root {
+            --n-blue: #00d2ff; --n-pink: #ff007f; --n-green: #39ff14;
+            --n-red: #ff4757; --n-orange: #ffa502;
+            --n-purple-neon: #bc13fe; /* Định nghĩa màu tím neon mới */
+        }
+
+        * { box-sizing: border-box; transition: 0.2s; }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--n-blue); border-radius: 10px; }
+
+        body {
+            margin: 0; padding: 10px; min-height: 100vh;
+            display: flex; justify-content: center; align-items: flex-start;
+            background: radial-gradient(circle at 50% 50%, #1a1f2c 0%, #05070a 100%);
+            font-family: 'Segoe UI', sans-serif; color: white;
+        }
+
+        .container {
+            width: 100%; max-width: 850px; background: rgba(13, 17, 23, 0.98);
+            padding: 20px; border-radius: 20px; border: 1px solid rgba(0, 210, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
+        }
+
+        h1 {
+            text-align: center; font-size: 22px; letter-spacing: 4px; margin: 0 0 20px;
+            background: linear-gradient(to right, var(--n-blue), var(--n-pink));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(0, 210, 255, 0.5));
+        }
+
+        .file-zone { margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .btn-file {
+            background: var(--n-pink); padding: 8px 18px; border-radius: 50px;
+            cursor: pointer; font-weight: bold; font-size: 11px;
+            box-shadow: 0 0 15px var(--n-pink); text-transform: uppercase;
+        }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 10px; }
+        .tab-btn {
+            flex: 1; padding: 12px; border: none; border-radius: 12px;
+            font-weight: 900; cursor: pointer; background: #0d1117; color: #444; font-size: 12px;
+        }
+        .tab-btn.active { 
+            background: #161b22; color: var(--n-blue); 
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.3); border: 1px solid var(--n-blue);
+        }
+
+        .editor { background: #000; border-radius: 15px; padding: 10px; border: 1px solid #222; }
+        textarea {
+            width: 100%; height: 260px; background: transparent; border: none;
+            color: var(--n-blue); font-family: 'Consolas', monospace; font-size: 13px;
+            padding: 5px; outline: none; resize: vertical; line-height: 1.5;
+        }
+
+        .stats-bar {
+            display: flex; justify-content: space-around; background: rgba(0,0,0,0.5); 
+            padding: 10px; margin-top: 10px; border-radius: 12px; font-size: 11px; 
+            color: var(--n-blue); border: 1px dashed rgba(0, 210, 255, 0.2);
+        }
+
+        .warning-box {
+            background: rgba(255, 71, 87, 0.1); color: #ff4757;
+            padding: 12px; border-radius: 15px; margin-top: 10px;
+            font-size: 11px; border: 1px solid var(--n-red);
+            display: none; max-height: 100px; overflow-y: auto;
+        }
+
+        .actions { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); 
+            gap: 10px; margin-top: 20px; 
+        }
+        .btn-n {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 12px; border: none; border-radius: 10px;
+            font-weight: bold; font-size: 10px; cursor: pointer; color: white;
+            text-transform: uppercase;
+        }
+
+        .r { background: var(--n-red); }
+        .o { background: var(--n-orange); }
+        .b { background: var(--n-blue); color: #000; box-shadow: 0 0 15px var(--n-blue); }
+        .g { background: var(--n-green); color: #000; }
+        .gr { background: #444; }
+        .p-neon { background: var(--n-purple-neon); box-shadow: 0 0 15px var(--n-purple-neon); color: #fff; } /* Thêm style cho lớp p-neon */
+
+        .btn-n:hover { filter: brightness(1.2); transform: scale(1.02); }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>OBF BY SCRIPT GOD</h1>
+
+    <div class="file-zone">
+        <label for="fIn" class="btn-file">SELECT FILE</label>
+        <span id="fName" style="color:#555; font-size:11px">No file selected</span>
+        <input type="file" id="fIn" hidden>
+    </div>
+
+    <div class="tabs">
+        <button id="bIn" class="tab-btn active" onclick="switchT('in')">MÃ NGUỒN</button>
+        <button id="bOut" class="tab-btn" onclick="switchT('out')">KẾT QUẢ</button>
+    </div>
+
+    <div class="editor">
+        <textarea id="tIn" placeholder="Hãy dán script vào đây..."></textarea>
+        <textarea id="tOut" class="hidden" readonly placeholder="Kết quả giải mã..."></textarea>
+    </div>
+
+    <div class="stats-bar">
+        <span id="charCount">Ký tự: 0</span>
+        <span id="lineCount">Dòng: 1</span>
+        <span id="processTime">Xử lý: 0ms</span>
+    </div>
+
+    <div id="webhookAlert" class="warning-box">
+        ⚠️ <b>PHÁT HIỆN WEBHOOK/LINK:</b><br>
+        <div id="urlList" style="margin-top: 5px; color: #fff; opacity: 0.8; word-break: break-all;"></div>
+    </div>
+
+    <div class="actions">
+        <button class="btn-n b" onclick="autoDec()"><span>⚡</span> AUTO DECODE</button>
+        <button class="btn-n r" onclick="obfV1()"><span>🔥</span> OBF V1</button>
+        <button class="btn-n o" onclick="obfV2()"><span>💯</span> OBF V2</button>
+        <button class="btn-n g" onclick="cp()"><span>📔</span> COPY</button>
+        <button class="btn-n p-neon" onclick="dl()"><span>🔃</span> DOWNLOAD</button> <button class="btn-n gr" onclick="cls()"><span>🗑️</span> CLEAR</button>
+    </div>
+</div>
+
+<script>
+    const input = document.getElementById('tIn'), output = document.getElementById('tOut'), fName = document.getElementById('fName');
+
+    function switchT(t) {
+        if(t==='in'){
+            input.classList.remove('hidden'); output.classList.add('hidden');
+            document.getElementById('bIn').classList.add('active'); document.getElementById('bOut').classList.remove('active');
+        } else {
+            input.classList.add('hidden'); output.classList.remove('hidden');
+            document.getElementById('bIn').classList.remove('active'); document.getElementById('bOut').classList.add('active');
+        }
+        updateStats();
+    }
+
+    function updateStats(startTime = performance.now()) {
+        const text = output.classList.contains('hidden') ? input.value : output.value;
+        document.getElementById('charCount').innerText = `Ký tự: ${text.length}`;
+        document.getElementById('lineCount').innerText = `Dòng: ${text.split('\n').length}`;
+        document.getElementById('processTime').innerText = `Xử lý: ${(performance.now() - startTime).toFixed(1)}ms`;
+        
+        const matches = text.match(/https?:\/\/[^\s"'()]+/g);
+        const alertBox = document.getElementById('webhookAlert');
+        if (matches) {
+            alertBox.style.display = 'block';
+            document.getElementById('urlList').innerHTML = [...new Set(matches)].join('<br>');
+        } else alertBox.style.display = 'none';
+    }
+
+    document.getElementById('fIn').addEventListener('change', (e) => {
+        const f = e.target.files[0]; if(!f) return;
+        fName.innerText = f.name;
+        const r = new FileReader();
+        r.onload = (ev) => { input.value = ev.target.result; updateStats(); switchT('in'); };
+        r.readAsText(f);
+    });
+
+    function unescapeDec(str) {
+        return str.replace(/\\(\d{1,3})/g, (m, p) => String.fromCharCode(parseInt(p, 10)));
+    }
+
+    function autoDec() {
+        let current = input.value.trim();
+        if(!current) return;
+        const start = performance.now();
+        let loops = 0, changed = true;
+
+        while(changed && loops < 10) {
+            let prev = current;
+            if (current.includes('\\')) current = unescapeDec(current);
+
+            // Phá mã "/" (728/838/937)
+            let v1D = current.match(/"([\d/]{10,})"/);
+            let v1K = current.match(/-(\d+)\)/) || current.match(/tonumber\(s\)-(\d+)/);
+            if (v1D && v1K && current.includes('/')) {
+                current = v1D[1].split('/').map(n => String.fromCharCode(parseInt(n) - parseInt(v1K[1]))).join('');
+            }
+
+            // Phá Base64 Hybrid
+            let kMatch = current.match(/_K\s*=\s*(\d+)/);
+            let bMatch = current.match(/"([A-Za-z0-9+/=]{20,})"/);
+            if (kMatch && bMatch) {
+                try {
+                    let decB64 = atob(bMatch[1]);
+                    current = decB64.split('').map(c => String.fromCharCode(c.charCodeAt(0) - parseInt(kMatch[1]))).join('');
+                } catch(e) {}
+            }
+
+            // Phá Base64 thuần túy
+            let pureB64 = current.match(/"([A-Za-z0-9+/=]{30,})"/);
+            if (!pureB64 && loops === 0) pureB64 = [null, current.replace(/["\s]/g, "")];
+            if (pureB64) {
+                try {
+                    let decoded = atob(pureB64[1]);
+                    if (/[\x20-\x7E\s]{5,}/.test(decoded)) current = decoded;
+                } catch(e) {}
+            }
+
+            if (current === prev) changed = false;
+            loops++;
+        }
+
+        output.value = current;
+        switchT('out');
+        updateStats(start);
+    }
+
+    function obfV1() {
+        const s = performance.now();
+        let k = Math.floor(Math.random()*50)+20;
+        output.value = `-- OBF V1\nlocal _ = "${input.value.split('').map(c => c.charCodeAt(0)+k).join('/')}"\nload(_:gsub("/", function(s) return string.char(tonumber(s)-${k}) end))()`;
+        switchT('out'); updateStats(s);
+    }
+
+    function obfV2() {
+        const s = performance.now();
+        let k = Math.floor(Math.random()*10)+5;
+        let b64 = btoa(input.value.split('').map(c => String.fromCharCode(c.charCodeAt(0)+k)).join(''));
+        output.value = `-- OBF V2\nlocal _K=${k} local _B="${b64}"\nload(game:GetService("HttpService"):Base64Decode(_B):gsub(".",function(c) return string.char(c:byte()-_K) end))()`;
+        switchT('out'); updateStats(s);
+    }
+
+    function cp() { navigator.clipboard.writeText(output.value); alert("Đã copy!"); }
+    function cls() { input.value=""; output.value=""; fName.innerText="No file selected"; updateStats(); switchT('in'); }
+    function dl() {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([output.value], {type:'text/plain'}));
+        a.download = "Decoded_Script.lua"; a.click();
+    }
+    input.addEventListener('input', () => updateStats());
+</script>
+</body>
+</html>
